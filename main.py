@@ -3,6 +3,8 @@ from core.problem import LinearProgrammingProblem
 from from_scratch.simplex import solve_simplex
 from from_scratch.dual_simplex import solve_dual_simplex
 from from_scratch.two_phase import TwoPhaseSimplex
+from lfp.lfp_problem import LFPProblem
+from lfp.lfp_solver import solve_lfp
 
 problem = LinearProgrammingProblem(
         c=[3, 5],
@@ -74,6 +76,47 @@ def run_dual_simplex():
 
     print_result("DUAL SIMPLEX METHOD", result, headers)
 
+def run_lfp():
+    print("\n" + "=" * 75)
+    print("             LINEAR FRACTIONAL PROGRAMMING")
+    print("=" * 75)
+
+    # Original LFP problem
+    lfp_problem = LFPProblem(
+        numerator=[1,2],
+        denominator=[4,3],
+        alpha=0,
+        beta=3,
+        A=[
+            [1,1],
+            [-1,1]
+        ],
+        b=[2,1],
+        constraints=["<=", "<="],
+        direction="max"
+    )
+
+    result = solve_lfp(lfp_problem, verbose=True)
+
+    print("\n" + "=" * 75)
+    print("                    LFP FINAL RESULT")
+    print("=" * 75)
+
+    print(f"Status          : {result['status']}")
+
+    if result["status"] == "OPTIMAL":
+        print(f"Objective Value : {result['objective_value']:.4f}")
+        print(f"Variables       : {result['variables']}")
+        print(f"t               : {result['t']:.6f}")
+
+        print(f"Phase I Iterations  : {result['iterations_phase1']}")
+        print(f"Phase II Iterations : {result['iterations_phase2']}")
+
+    elif result["status"] == "NO_FINITE_SOLUTION":
+        print("Cannot recover finite original variables.")
+
+    else:
+        print("The LFP problem could not be solved.")
 
 def main():
     print("\n" + "=" * 75)
@@ -84,6 +127,7 @@ def main():
     print("2. Dual Simplex Method")
     print("3. Run Both Methods")
     print("4. Two-Phases Simplex Method")
+    print("5. Linear Fractional Programming (LFP)")
 
     choice = input("\nChoose an option: ")
 
@@ -100,10 +144,12 @@ def main():
     elif choice == "4":
         run_Two_phases()
 
+    elif choice == "5":
+        run_lfp()
+
     else:
         print("\nInvalid choice!")
 
 
 if __name__ == "__main__":
     main()
-
