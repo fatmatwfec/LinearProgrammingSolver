@@ -3,14 +3,17 @@ from core.problem import LinearProgrammingProblem
 from from_scratch.simplex import solve_simplex
 from from_scratch.dual_simplex import solve_dual_simplex
 from from_scratch.two_phase import TwoPhaseSimplex
+from from_scratch.cutting_plane import GomoryCuttingPlane
 
 problem = LinearProgrammingProblem(
-        c=[3, 5],
-        A=[[1, 1], [2, 3]],
-        b=[10, 15],
-        constraints=["<=", "<="],
-        direction="max"
-    )
+    c=[3,5,0],
+    A=[[1,1,1],[2,3,0]],
+    b=[10,15],
+    constraints=["<=","<="],
+    direction="max"
+)
+print(problem.validate())
+print(problem)
 
 def print_result(title, result, headers):
     print("\n" + "=" * 75)
@@ -55,7 +58,7 @@ def run_Two_phases():
     print("=" * 75)
 
     return result
-    
+
 def run_simplex():
     result = solve_simplex(problem)
     headers = ["x1", "x2", "s1", "s2", "RHS"]
@@ -73,6 +76,25 @@ def run_dual_simplex():
     headers = ["x1", "x2", "s1", "s2", "RHS"]
 
     print_result("DUAL SIMPLEX METHOD", result, headers)
+def run_cutting_plane():
+
+    result = GomoryCuttingPlane(
+        c=problem.c,
+        A=problem.A,
+        b=problem.b
+    )
+
+    print("\n" + "=" * 75)
+    print("          GOMORY CUTTING PLANE METHOD")
+    print("=" * 75)
+
+    print("Status:", result["status"])
+
+    if result["status"] == "optimal":
+        print("Objective Value:", result["objective_value"])
+        print("Variables:", result["variables"])
+        print("Iterations:", result["iterations"])
+        print("Cuts:", result["cuts"])
 
 
 def main():
@@ -84,6 +106,7 @@ def main():
     print("2. Dual Simplex Method")
     print("3. Run Both Methods")
     print("4. Two-Phases Simplex Method")
+    print("5. Gomory Cutting Plane Method")
 
     choice = input("\nChoose an option: ")
 
@@ -99,6 +122,9 @@ def main():
 
     elif choice == "4":
         run_Two_phases()
+
+    elif choice == "5":
+        run_cutting_plane()
 
     else:
         print("\nInvalid choice!")
